@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#24103f">
+<title>Sweet Match — Match 3 Puzzle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--bg:#1c1038;--panel:#2a1850;--panel2:#35205e;--line:#69458d;--text:#fff8ff;--muted:#d1bce8;--pink:#ff78ba;--gold:#ffe17a;--mint:#83f1ce;--tile:clamp(34px,8.1vw,59px);}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Nunito,system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 5%,#522477 0,transparent 34%),radial-gradient(circle at 90% 90%,#3a226f 0,transparent 35%),var(--bg)}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden}button{font:inherit}.app{width:min(100%,980px);padding:clamp(16px,3vw,30px);border:1px solid #7b5299;border-radius:28px;background:linear-gradient(145deg,rgba(54,31,91,.97),rgba(34,19,62,.98));box-shadow:0 28px 90px #080313a8}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:13px;min-width:0}.logo{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#ffe58a,#ff8ab9);font-size:29px;box-shadow:0 8px 24px #ff86bd44}.eyebrow{font-size:10px;letter-spacing:2.3px;color:#ffb8dc;font-weight:900;text-transform:uppercase}h1{margin:2px 0 0;font-size:clamp(27px,4.4vw,39px);line-height:1;font-weight:900;letter-spacing:-.8px}.header-actions{display:flex;gap:8px}.icon-btn{width:43px;height:43px;border:1px solid #79549a;border-radius:14px;background:#412967;color:white;font-size:18px;cursor:pointer;transition:.18s}.icon-btn:hover{transform:translateY(-2px);background:#593682}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:22px;align-items:start}.main-panel{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{padding:11px 13px;border:1px solid #6e4a8d;border-radius:15px;background:#321e57;min-width:0}.stat-label{font-size:10px;letter-spacing:1.4px;color:#d2bce8;text-transform:uppercase;font-weight:900}.stat-value{font-size:24px;font-weight:900;margin-top:1px;font-variant-numeric:tabular-nums}.progress-wrap{height:9px;border-radius:99px;background:#1a1030;overflow:hidden;margin:0 2px 14px;border:1px solid #67448b}.progress{height:100%;width:0;background:linear-gradient(90deg,#ff7fbd,#ffd976);border-radius:99px;transition:width .3s}
+.board-shell{position:relative;padding:10px;border-radius:22px;background:linear-gradient(145deg,#ffb5d8,#f9d779 55%,#b88dff);box-shadow:0 14px 36px #0c061c77,inset 0 2px 4px #fff9}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:8px;border-radius:15px;background:linear-gradient(145deg,#5b347d,#3e245e);touch-action:manipulation;user-select:none}.tile{position:relative;display:grid;place-items:center;aspect-ratio:1/1;min-width:0;border:0;border-radius:12px;background:linear-gradient(145deg,#ffffff38,#ffffff0d);box-shadow:inset 0 2px 2px #ffffff24,inset 0 -3px 5px #13072336;cursor:pointer;padding:0;transition:transform .12s,filter .12s,background .12s;outline:none}.tile::before{content:"";position:absolute;inset:5px;border-radius:10px;background:radial-gradient(circle at 32% 20%,#fff8,transparent 42%);pointer-events:none}.tile:hover{filter:brightness(1.12)}.tile.selected{transform:scale(.91);background:#fff4a0a6;box-shadow:0 0 0 3px #fff3a9,0 0 18px #ffe87b99,inset 0 2px 4px #fff8;z-index:2}.tile.hint{animation:hint .65s ease-in-out 2}.tile.matched{animation:pop .18s ease-in forwards}.candy{position:relative;z-index:1;font-size:clamp(20px,4vw,36px);line-height:1;filter:drop-shadow(0 3px 2px #1d0d3770);transform:translateY(-1px);pointer-events:none}.special{position:absolute;right:1px;top:1px;z-index:2;font-size:clamp(9px,1.5vw,13px);width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#fff2a8;color:#54286a;box-shadow:0 1px 7px #fff8;font-weight:900}.tile.special-tile{box-shadow:inset 0 0 0 2px #fff5a8,inset 0 2px 5px #fff7,0 0 12px #ffe27566}.tile.empty{cursor:default;opacity:.45}.board-note{text-align:center;color:#eddbfa;font-size:11px;margin-top:10px;min-height:17px}
+.side{display:flex;flex-direction:column;gap:13px}.card{padding:16px;border:1px solid #6b478c;border-radius:18px;background:linear-gradient(145deg,#3b255f,#2d1b50)}.card h2{margin:0 0 9px;font-size:16px}.goal{display:flex;align-items:center;justify-content:space-between;gap:12px}.goal strong{font-size:25px;color:var(--gold)}.goal span{font-size:12px;color:var(--muted)}.target-bar{height:8px;border-radius:20px;background:#1d1235;margin-top:10px;overflow:hidden}.target-fill{height:100%;width:0;background:linear-gradient(90deg,#ff7fbd,#ffe17a);transition:width .25s}.side-copy{color:#d5c3e8;font-size:12px;line-height:1.6;margin:8px 0 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{border:1px solid #8559a7;border-radius:12px;background:#4b2e73;color:white;padding:11px 9px;font-weight:900;font-size:12px;cursor:pointer;transition:.18s}.action:hover{background:#63418c;transform:translateY(-1px)}.action.primary{border:0;background:linear-gradient(100deg,#ffe58a,#ff8fc1);color:#40204e}.action:disabled{opacity:.45;cursor:not-allowed;transform:none}.legend{display:grid;grid-template-columns:1fr 1fr;gap:9px}.legend-item{display:flex;align-items:center;gap:7px;color:#e4d4f2;font-size:11px}.legend-emoji{font-size:19px}.side-footer{font-size:11px;color:#bda9d7;line-height:1.55}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #69458a;color:#bba7d6;font-size:11px}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;border-radius:22px;background:#211139d9;backdrop-filter:blur(5px);transition:opacity .2s}.overlay.hidden{opacity:0;pointer-events:none}.overlay-card{width:min(100%,350px);padding:25px;border:1px solid #a277bc;border-radius:21px;text-align:center;background:linear-gradient(145deg,#503276f5,#2b1b4cf5);box-shadow:0 20px 60px #09031399}.overlay-icon{font-size:43px;margin-bottom:6px}.overlay-card h2{font-size:25px;margin:0 0 7px}.overlay-card p{margin:0 0 17px;color:#e0d1ef;font-size:13px;line-height:1.55}.overlay-card button{border:0;border-radius:13px;padding:12px 24px;background:linear-gradient(100deg,#ffe58a,#ff8fc1);color:#40204e;font-weight:900;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);padding:10px 17px;border-radius:30px;background:#211139;color:#fff;border:1px solid #976eb5;box-shadow:0 8px 30px #0006;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{to{transform:scale(.15) rotate(25deg);opacity:0}}@keyframes hint{50%{transform:scale(.88);filter:brightness(1.5);box-shadow:0 0 0 3px #fff5a8}}@keyframes sparkle{to{transform:translateY(-35px) scale(.4);opacity:0}}
+@media(max-width:760px){body{padding:10px;align-items:flex-start}.app{border-radius:22px;padding:14px}.layout{grid-template-columns:1fr;gap:13px}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.stats{gap:6px}.stat{padding:9px}.stat-label{font-size:8px;letter-spacing:1px}.stat-value{font-size:21px}.board{gap:3px;padding:5px}.board-shell{padding:7px}.tile{border-radius:8px}.tile::before{inset:3px;border-radius:6px}.footer{justify-content:center;text-align:center}}
+@media(max-width:420px){.side{grid-template-columns:1fr}.side .card:first-child{grid-column:auto}.header-actions{gap:5px}.icon-btn{width:39px;height:39px}.brand{gap:9px}.logo{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand"><div class="logo" aria-hidden="true">🍭</div><div><div class="eyebrow">Sweet arcade · Match three</div><h1>Sweet Match</h1></div></div>
+    <div class="header-actions"><button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound">♪</button><button class="icon-btn" id="pauseBtn" type="button" title="Pause game" aria-label="Pause game">Ⅱ</button></div>
+  </header>
+  <div class="layout">
+    <section class="main-panel">
+      <div class="stats" aria-label="Game statistics">
+        <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0</div></div>
+        <div class="stat"><div class="stat-label">Moves left</div><div class="stat-value" id="moves">25</div></div>
+        <div class="stat"><div class="stat-label">Best score</div><div class="stat-value" id="best">0</div></div>
+      </div>
+      <div class="progress-wrap" aria-label="Level progress"><div class="progress" id="progress"></div></div>
+      <div class="board-shell">
+        <div class="board" id="board" role="grid" aria-label="Candy matching board"></div>
+        <div class="overlay" id="overlay"><div class="overlay-card"><div class="overlay-icon" id="overlayIcon">🍬</div><h2 id="overlayTitle">Ready to match?</h2><p id="overlayText">Swap two neighboring sweets to match three or more. Make special candies with bigger matches and reach the target before your moves run out!</p><button id="startBtn" type="button">Start playing</button></div></div>
+      </div>
+      <div class="board-note" id="boardNote">Select a sweet, then select a neighboring tile to swap.</div>
+    </section>
+    <aside class="side">
+      <section class="card">
+        <h2>🎯 Level <span id="level">1</span> Goal</h2>
+        <div class="goal"><span>Reach the target score</span><strong id="goalText">1,200</strong></div>
+        <div class="target-bar"><div class="target-fill" id="targetFill"></div></div>
+        <p class="side-copy" id="goalCopy">Match sweets, trigger cascades and earn bonus points. You have 25 moves!</p>
+      </section>
+      <section class="card">
+        <h2>✨ Sweet boosters</h2>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-emoji">🍭</span><span>Striped: clear a line</span></div>
+          <div class="legend-item"><span class="legend-emoji">🌈</span><span>Rainbow: clear a color</span></div>
+        </div>
+        <p class="side-copy">Match 4 in a row to create a striped sweet. Match 5 to create a rainbow sweet!</p>
+      </section>
+      <section class="card">
+        <h2>🎮 Game controls</h2>
+        <div class="actions"><button class="action primary" id="newBtn" type="button">↻ New game</button><button class="action" id="hintBtn" type="button">💡 Hint</button><button class="action" id="shuffleBtn" type="button">🔀 Shuffle</button><button class="action" id="pauseSideBtn" type="button">Ⅱ Pause</button></div>
+      </section>
+      <div class="side-footer">Tip: Plan your swaps. Cascading matches can clear extra sweets and create bigger scores!</div>
+    </aside>
+  </div>
+  <footer class="footer"><span>🍓 Match • Pop • Celebrate</span><span>Made for sweet puzzle fans</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const SIZE=8, KINDS=['🍓','🍋','🍇','🍊','🫐','🍏'], START_MOVES=25;
+const boardEl=$('board'), scoreEl=$('score'), movesEl=$('moves'), bestEl=$('best'), levelEl=$('level'), goalText=$('goalText'), progressEl=$('progress'), targetFill=$('targetFill'), goalCopy=$('goalCopy'), noteEl=$('boardNote'), overlay=$('overlay'), startBtn=$('startBtn'), toastEl=$('toast');
+let board=[],score=0,best=safeGet('sweetMatchBest',0),moves=START_MOVES,level=1,target=1200,selected=-1,busy=false,state='ready',soundOn=false,audio=null,hintTimer=null,toastTimer=null,combo=0;
+bestEl.textContent=best.toLocaleString();
+function safeGet(k,d){try{return Number(localStorage.getItem(k))||d}catch(e){return d}}
+function safeSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+function tone(freq=520,dur=.07,type='sine',vol=.025){if(!soundOn)return;try{audio ||= new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function toast(text){toastEl.textContent=text;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1700)}
+function randomCell(){return {kind:Math.floor(Math.random()*KINDS.length),special:null,id:Math.random().toString(36).slice(2)}}
+function idx(r,c){return r*SIZE+c}
+function row(i){return Math.floor(i/SIZE)}function col(i){return i%SIZE}
+function hasMatchAt(b,r,c){const k=b[idx(r,c)]?.kind;if(k===undefined)return false;let n=1;for(let x=c-1;x>=0&&b[idx(r,x)]?.kind===k;x--)n++;for(let x=c+1;x<SIZE&&b[idx(r,x)]?.kind===k;x++)n++;if(n>=3)return true;n=1;for(let y=r-1;y>=0&&b[idx(y,c)]?.kind===k;y--)n++;for(let y=r+1;y<SIZE&&b[idx(y,c)]?.kind===k;y++)n++;return n>=3}
+function makeBoard(){let b=Array(SIZE*SIZE);for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){let tries=0;do{b[idx(r,c)]=randomCell();tries++}while(tries<30&&hasMatchAt(b,r,c));}return b}
+function groupsOf(b){const groups=[];for(let r=0;r<SIZE;r++){let c=0;while(c<SIZE){let start=c,k=b[idx(r,c)]?.kind;c++;while(c<SIZE&&b[idx(r,c)]?.kind===k)c++;if(k!==undefined&&c-start>=3)groups.push({cells:Array.from({length:c-start},(_,j)=>idx(r,start+j)),orientation:'row',length:c-start});}}
+ for(let c=0;c<SIZE;c++){let r=0;while(r<SIZE){let start=r,k=b[idx(r,c)]?.kind;r++;while(r<SIZE&&b[idx(r,c)]?.kind===k)r++;if(k!==undefined&&r-start>=3)groups.push({cells:Array.from({length:r-start},(_,j)=>idx(start+j,c)),orientation:'col',length:r-start});}}return groups}
+function matchedSet(b){const s=new Set();for(const g of groupsOf(b))g.cells.forEach(i=>s.add(i));return s}
+function adjacent(a,b){return Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b))===1}
+function swapIn(b,a,c){const t=b[a];b[a]=b[c];b[c]=t}
+function possibleMoves(b=board){for(let i=0;i<b.length;i++){for(const j of [i+1,i+SIZE]){if(j>=b.length||!adjacent(i,j))continue;swapIn(b,i,j);const ok=groupsOf(b).length>0;swapIn(b,i,j);if(ok)return [i,j]}}return null}
+function updateHud(){scoreEl.textContent=score.toLocaleString();movesEl.textContent=moves;bestEl.textContent=best.toLocaleString();levelEl.textContent=level;goalText.textContent=target.toLocaleString();const pct=Math.min(100,score/target*100);progressEl.style.width=pct+'%';targetFill.style.width=pct+'%';goalCopy.textContent=score>=target?'Target reached! Level complete.':`Earn ${(target-score).toLocaleString()} more points. You have ${moves} moves left.`}
+function render(){boardEl.innerHTML='';board.forEach((cell,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='tile'+(i===selected?' selected':'')+(cell.special?' special-tile':'')+(cell?'':' empty');btn.setAttribute('role','gridcell');btn.setAttribute('aria-label',cell?`${KINDS[cell.kind]}${cell.special?`, ${cell.special} special candy`:''}, row ${row(i)+1}, column ${col(i)+1}`:'Empty');btn.dataset.index=i;if(cell){const candy=document.createElement('span');candy.className='candy';candy.textContent=cell.special==='rainbow'?'🌈':cell.special==='row'?'🍭':KINDS[cell.kind];btn.appendChild(candy);if(cell.special){const badge=document.createElement('span');badge.className='special';badge.textContent=cell.special==='rainbow'?'✦':'↔';btn.appendChild(badge)}}btn.addEventListener('click',()=>onTile(i));boardEl.appendChild(btn)})}
+function showOverlay(title,text,icon,button){$('overlayTitle').textContent=title;$('overlayText').textContent=text;$('overlayIcon').textContent=icon;startBtn.textContent=button;overlay.classList.remove('hidden')}
+function hideOverlay(){overlay.classList.add('hidden')}
+function startGame(){score=0;moves=START_MOVES;level=1;target=1200;selected=-1;busy=false;combo=0;board=makeBoard();while(!possibleMoves(board))board=makeBoard();state='playing';updateHud();render();hideOverlay();noteEl.textContent='Select a sweet, then select a neighboring tile to swap.';tone(620,.1,'triangle')}
+function endGame(won){state=won?'levelclear':'over';if(score>best){best=score;safeSet('sweetMatchBest',best);bestEl.textContent=best.toLocaleString()}if(won)showOverlay('Sweet success!','You reached the level target. Ready for a sweeter challenge?','🏆','Next level');else showOverlay('Out of moves!','Your final score is '+score.toLocaleString()+'. Try again and plan those combos!','💔','Play again')}
+function animateWait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function expandSpecials(set,lastSwap){let changed=true;while(changed){changed=false;for(const i of [...set]){const cell=board[i];if(!cell?.special)continue;let add=[];if(cell.special==='row')add=Array.from({length:SIZE},(_,c)=>idx(row(i),c));else if(cell.special==='col')add=Array.from({length:SIZE},(_,r)=>idx(r,col(i)));else{const other=lastSwap?(lastSwap[0]===i?lastSwap[1]:lastSwap[0]):-1;const targetKind=board[other]?.kind??cell.kind;add=board.map((x,j)=>x?.kind===targetKind?j:-1).filter(j=>j>=0)}for(const j of add)if(!set.has(j)){set.add(j);changed=true}}}return set}
+function chooseCreatedSpecial(groups,swap){const candidates=groups.filter(g=>g.length>=4).sort((a,b)=>b.length-a.length);if(!candidates.length)return null;let g=candidates.find(x=>x.cells.includes(swap?.[1]))||candidates[0];let at=g.cells.includes(swap?.[1])?swap[1]:g.cells[Math.floor(g.cells.length/2)];if(board[at]?.special)return null;return {at,special:g.length>=5?'rainbow':g.orientation,kind:board[at].kind}}
+async function resolveBoard(lastSwap){let chain=0;while(true){let groups=groupsOf(board);let set=matchedSet(board);if(!groups.length&&lastSwap){for(const i of lastSwap)if(board[i]?.special)set.add(i)}if(!set.size)break;chain++;set=expandSpecials(set,lastSwap);let created=chooseCreatedSpecial(groups,lastSwap);if(created)set.delete(created.at);const cleared=set.size+(created?1:0);score+=cleared*60*chain;if(chain>1)toast(`Cascade ×${chain}! +${(cleared*60*chain).toLocaleString()}`);if(created){board[created.at]={kind:created.kind,special:created.special,id:Math.random().toString(36).slice(2)}}for(const i of set)board[i]=null;for(const i of set){const old=boardEl.children[i];if(old)old.classList.add('matched')}tone(540+chain*100,.11,'triangle',.035);updateHud();await animateWait(190);
+ // Drop surviving candies down each column, then refill the empty spaces.
+ for(let c=0;c<SIZE;c++){const survivors=[];for(let r=SIZE-1;r>=0;r--){const cell=board[idx(r,c)];if(cell)survivors.push(cell)}for(let r=SIZE-1;r>=0;r--){board[idx(r,c)]=survivors[SIZE-1-r]||randomCell()}}
+ render();await animateWait(150);lastSwap=null;if(score>best){best=score;safeSet('sweetMatchBest',best)}updateHud();
+ }
+ updateHud();if(score>=target){endGame(true);return}if(moves<=0){endGame(false);return}if(!possibleMoves(board)){shuffleBoard(true)}
+}
+async function attemptSwap(a,b){if(busy||state!=='playing'||!adjacent(a,b))return;busy=true;selected=-1;swapIn(board,a,b);render();await animateWait(90);const specialSwap=!!(board[a]?.special||board[b]?.special);if(!groupsOf(board).length&&!specialSwap){swapIn(board,a,b);render();noteEl.textContent='That swap did not make a match. Try another!';tone(180,.08,'square',.018);busy=false;return}moves--;updateHud();noteEl.textContent='Nice match! Watch for cascades…';await resolveBoard([a,b]);busy=false;}
+function onTile(i){if(state!=='playing'||busy)return;if(selected<0){selected=i;render();return}if(selected===i){selected=-1;render();return}if(adjacent(selected,i)){attemptSwap(selected,i);return}selected=i;render()}
+function findHint(){if(state!=='playing'||busy)return;const move=possibleMoves(board);if(!move){toast('Shuffling the board…');shuffleBoard(true);return}document.querySelectorAll('.tile').forEach(t=>t.classList.remove('hint'));move.forEach(i=>boardEl.children[i]?.classList.add('hint'));toast('Try swapping the highlighted sweets!')}
+function shuffleBoard(silent=false){if(state!=='playing'||busy)return;let next;let tries=0;do{next=makeBoard();tries++}while(!possibleMoves(next)&&tries<50);board=next;selected=-1;render();if(!silent)toast('Board shuffled — find your next match!')}
+function nextLevel(){level++;target=1200+((level-1)*650);moves=Math.max(20,START_MOVES-(level-1));score=0;board=makeBoard();while(!possibleMoves(board))board=makeBoard();selected=-1;state='playing';updateHud();render();hideOverlay();noteEl.textContent='Level '+level+' — a new sweet challenge!';tone(820,.2,'triangle',.04)}
+function pause(){if(state==='playing'){state='paused';showOverlay('Game paused','Take a little break. Your sweets will be right here.','Ⅱ','Resume')}else if(state==='paused'){state='playing';hideOverlay()}}
+startBtn.addEventListener('click',()=>{if(state==='paused'){state='playing';hideOverlay()}else if(state==='levelclear')nextLevel();else startGame()});$('newBtn').addEventListener('click',startGame);$('hintBtn').addEventListener('click',findHint);$('shuffleBtn').addEventListener('click',()=>shuffleBoard(false));$('pauseBtn').addEventListener('click',pause);$('pauseSideBtn').addEventListener('click',pause);$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').style.color=soundOn?'#ffe17a':'white';if(soundOn)tone(720,.08)});document.addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(state==='playing'||state==='paused')pause()} });document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+// Keep the game in a playable state if a rare board has no legal swaps.
+startGame();state='ready';showOverlay('Ready to match?','Swap two neighboring sweets to match three or more. Make special candies with bigger matches and reach the target before your moves run out!','🍬','Start playing');
+})();
+</script>
+</body>
+</html>
